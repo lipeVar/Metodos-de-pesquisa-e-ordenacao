@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de Links</title>
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 240px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn-copy {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-copy:hover {
+            background-color: var(--primary);
+            color: #0f172a;
+        }
+
+        .alert {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .alert-error {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-box a {
+            color: var(--success);
+            font-weight: 600;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .result-box a:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--text-main);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.05em;
+        }
+
+        td.original-url {
+            max-width: 280px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-muted);
+        }
+
+        td a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        td a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Card Principal -->
+    <div class="card">
+        <h1>Encurtador de Links</h1>
+        <p class="subtitle">Cole uma URL abaixo para gerar um link curto funcional usando Tabela Hash.</p>
+
+        <form method="POST" action="/">
+            <div class="form-group">
+                <input type="text" name="link_original" placeholder="Ex: ://google.com ou https://github.com" value="{{ link_digitado or '' }}" required>
+                <button type="submit" class="btn-primary">Gerar link</button>
+                <a href="/" style="text-decoration: none;">
+                    <button type="button" class="btn-secondary">Limpar</button>
+                </a>
+            </div>
+        </form>
+
+        {% if erro %}
+        <div class="alert alert-error">
+            {{ erro }}
+        </div>
+        {% endif %}
+
+        {% if link_encurtado %}
+        <div class="result-box">
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.85rem; display: block;">Link gerado com sucesso:</span>
+                <a href="{{ link_encurtado }}" target="_blank" id="link-gerado">{{ link_encurtado }}</a>
+            </div>
+            <button type="button" class="btn-copy" onclick="copiarTexto('{{ link_encurtado }}', this)">Copiar link</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Card Histórico -->
+    <div class="card">
+        <h2>Histórico de Links Encurtados ({{ historico|length }})</h2>
+
+        {% if historico %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hash (Chave)</th>
+                        <th>Link Encurtado</th>
+                        <th>Link Original</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in historico %}
+                    <tr>
+                        <td><code>{{ item.hash }}</code></td>
+                        <td><a href="{{ item.curto }}" target="_blank">{{ item.curto }}</a></td>
+                        <td class="original-url" title="{{ item.original }}">{{ item.original }}</td>
+                        <td>
+                            <button type="button" class="btn-copy" onclick="copiarTexto('{{ item.curto }}', this)">Copiar</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">Nenhum link encurtado ainda. Gere o primeiro acima!</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function copiarTexto(texto, botao) {
+        navigator.clipboard.writeText(texto).then(() => {
+            const textoOriginal = botao.innerText;
+            botao.innerText = "Copiado!";
+            botao.style.backgroundColor = "#10b981";
+            botao.style.color = "#0f172a";
+            botao.style.borderColor = "#10b981";
+
+            setTimeout(() => {
+                botao.innerText = textoOriginal;
+                botao.style.backgroundColor = "";
+                botao.style.color = "";
+                botao.style.borderColor = "";
+            }, 1800);
+        });
+    }
+</script>
+
+</body>
+</html>
